@@ -197,7 +197,7 @@ void Settings::LoadLocalVariableColorPool() {
     localVariableColorPool.emplace_back(qRgb(194,0,136));    // reddish purple
     localVariableColorPool.emplace_back(qRgb(255,168,187));  // reddish beige
     localVariableColorPool.emplace_back(qRgb(66,102,0));     // dark poison green
-    localVariableColorPool.emplace_back(qRgb(94,241,242));   // cyan
+    localVariableColorPool.emplace_back(qRgb(76,174,118));   // light greenish
     localVariableColorPool.emplace_back(qRgb(0,153,143));    // medium blueish greenish
     localVariableColorPool.emplace_back(qRgb(116,10,255));   // dark purple
     localVariableColorPool.emplace_back(qRgb(153,0,0));      // dark cinnober red

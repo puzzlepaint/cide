@@ -203,7 +203,7 @@ void CodeCompletionWidget::paintEvent(QPaintEvent* event) {
     int visibleHeight = std::min(height() - 1 - currentY, lineHeight);
     
     // Draw the line background
-    int intensity = 255 - std::min(80, 20 * std::max(item.matchScore.matchErrors, filterText.size() - item.matchScore.matchedCharacters));
+    int intensity = 255 - std::min(80, 20 * std::max<int>(item.matchScore.matchErrors, filterText.size() - item.matchScore.matchedCharacters));
     if (item.matchScore.matchedStartIndex > 0) {
       intensity = std::min(intensity, 255 - 20);
     }
@@ -318,7 +318,7 @@ void CodeCompletionWidget::paintEvent(QPaintEvent* event) {
 }
 
 void CodeCompletionWidget::mousePressEvent(QMouseEvent* event) {
-  selectedItem = std::min(static_cast<int>(mSortOrder.size()) - 1, std::max(0, (yScroll + (event->y() - 1)) / lineHeight));
+  selectedItem = std::min(static_cast<int>(mSortOrder.size()) - 1, std::max<int>(0, (yScroll + (event->position().y() - 1)) / lineHeight));
   update(rect());
 }
 
@@ -670,11 +670,7 @@ void CodeCompletionWidget::Relayout() {
   // Get font metrics
   QFontMetrics fontMetrics(Settings::Instance().GetDefaultFont());
   lineHeight = fontMetrics.ascent() + fontMetrics.descent();
-#if QT_VERSION >= QT_VERSION_CHECK(5, 11, 0)
   charWidth = fontMetrics.horizontalAdvance(' ');
-#else
-  charWidth = fontMetrics.width(' ');
-#endif
   
   // Compute good widget size and position.
   // Initialize the size with the frame size.
@@ -694,8 +690,8 @@ void CodeCompletionWidget::Relayout() {
   for (int itemIndex = minItem; itemIndex <= maxItem; ++ itemIndex) {
     const CompletionItem& item = mItems[mSortOrder[itemIndex]];
     
-    maxReturnTypeCharacters = std::max(maxReturnTypeCharacters, item.returnTypeText.size());
-    maxDisplayCharacters = std::max(maxDisplayCharacters, item.displayText.size());
+    maxReturnTypeCharacters = std::max<int>(maxReturnTypeCharacters, item.returnTypeText.size());
+    maxDisplayCharacters = std::max<int>(maxDisplayCharacters, item.displayText.size());
   }
   
   constexpr int maxVisibleReturnTypeCharacters = 20;

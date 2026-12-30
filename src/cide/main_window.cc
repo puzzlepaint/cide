@@ -4,6 +4,7 @@
 
 #include "main_window.h"
 
+#include <QActionGroup>
 #include <QBoxLayout>
 #include <QClipboard>
 #include <QCloseEvent>
@@ -1808,9 +1809,9 @@ void MainWindow::TryParseBuildStdout() {
         int closingBracketPos = line.indexOf(']', slashPos + 1);
         if (closingBracketPos >= 0) {
           bool ok;
-          int currentItem = line.midRef(1, slashPos - 1).toInt(&ok);
+          int currentItem = QStringView{line}.mid(1, slashPos - 1).toInt(&ok);
           if (ok) {
-            int itemCount = line.midRef(slashPos + 1, closingBracketPos - slashPos - 1).toInt(&ok);
+            int itemCount = QStringView{line}.mid(slashPos + 1, closingBracketPos - slashPos - 1).toInt(&ok);
             if (ok) {
               buildProgressBar->setRange(0, itemCount);
               buildProgressBar->setValue(currentItem);
@@ -1826,7 +1827,7 @@ void MainWindow::TryParseBuildStdout() {
       int closingBracketPos = line.indexOf(']', 1);
       if (closingBracketPos >= 3 && line[closingBracketPos - 1] == '%') {
         bool ok;
-        int percentage = line.midRef(1, closingBracketPos - 2).toInt(&ok);
+        int percentage = QStringView{line}.mid(1, closingBracketPos - 2).toInt(&ok);
         if (ok) {
           buildProgressBar->setRange(0, 100);
           buildProgressBar->setValue(percentage);
@@ -1892,8 +1893,8 @@ void MainWindow::ParseBuildOutputForError(const QString& line) {
     if (firstSpace >= 0) {
       cachedPartialIssueText += QStringLiteral(
           "<a href=\"%1\">%1</a> %2<br/>")
-              .arg(line.midRef(0, firstSpace))
-              .arg(line.midRef(firstSpace + 1));
+              .arg(QStringView{line}.mid(0, firstSpace))
+              .arg(QStringView{line}.mid(firstSpace + 1));
       hasBeenParsed = true;
     }
   }
@@ -1931,9 +1932,9 @@ void MainWindow::ParseBuildOutputForError(const QString& line) {
           int commaPos = line.indexOf(',', openingBracePos + 1);
           if (commaPos >= 0 && commaPos < errorOrWarningStringPos) {
             bool ok;
-            lineNumber = line.midRef(openingBracePos + 1, commaPos - openingBracePos - 1).toInt(&ok);
+            lineNumber = QStringView{line}.mid(openingBracePos + 1, commaPos - openingBracePos - 1).toInt(&ok);
             if (ok) {
-              columnNumber = line.midRef(commaPos + 1, errorOrWarningStringPos - 1 - commaPos - 1).toInt(&ok);
+              columnNumber = QStringView{line}.mid(commaPos + 1, errorOrWarningStringPos - 1 - commaPos - 1).toInt(&ok);
               if (ok) {
                 path = line.left(openingBracePos);
                 problemText = line.mid(errorOrWarningStringPos + prefixLen);
@@ -1942,7 +1943,7 @@ void MainWindow::ParseBuildOutputForError(const QString& line) {
           } else {
             // The output seems to be in nvcc format (like clang-cl, but without the column number)
             bool ok;
-            lineNumber = line.midRef(openingBracePos + 1, errorOrWarningStringPos - 1 - openingBracePos - 1).toInt(&ok);
+            lineNumber = QStringView{line}.mid(openingBracePos + 1, errorOrWarningStringPos - 1 - openingBracePos - 1).toInt(&ok);
             if (ok) {
               columnNumber = 1;
               path = line.left(openingBracePos);
@@ -1957,9 +1958,9 @@ void MainWindow::ParseBuildOutputForError(const QString& line) {
           int lineColonPos = line.lastIndexOf(':', columnColonPos - 1);
           if (lineColonPos >= 0) {
             bool ok;
-            lineNumber = line.midRef(lineColonPos + 1, columnColonPos - lineColonPos - 1).toInt(&ok);
+            lineNumber = QStringView{line}.mid(lineColonPos + 1, columnColonPos - lineColonPos - 1).toInt(&ok);
             if (ok) {
-              columnNumber = line.midRef(columnColonPos + 1, errorOrWarningStringPos - columnColonPos - 1).toInt(&ok);
+              columnNumber = QStringView{line}.mid(columnColonPos + 1, errorOrWarningStringPos - columnColonPos - 1).toInt(&ok);
               if (ok) {
                 path = line.left(lineColonPos);
                 problemText = line.mid(errorOrWarningStringPos + prefixLen);
@@ -2739,11 +2740,11 @@ void MainWindow::ClearBuildIssues() {
   
   delete buildIssuesWidget;
   buildIssuesWidget = new WidgetWithRightClickSignal();
-  connect(buildIssuesWidget, &WidgetWithRightClickSignal::rightClicked, [&](QPoint /*pos*/, QPoint globalPos) {
-    viewAsTextMenu->popup(globalPos);
+  connect(buildIssuesWidget, &WidgetWithRightClickSignal::rightClicked, [&](QPoint /*pos*/, QPointF globalPos) {
+    viewAsTextMenu->popup(globalPos.toPoint());
   });
   QPalette palette = buildIssuesWidget->palette();
-  palette.setColor(QPalette::Background, qRgb(255, 255, 255));
+  palette.setColor(QPalette::Window, qRgb(255, 255, 255));
   buildIssuesWidget->setPalette(palette);
   buildIssuesLayout = new QVBoxLayout();
   buildIssuesLayout->setContentsMargins(0, 0, 0, 0);

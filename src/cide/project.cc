@@ -437,11 +437,7 @@ bool Project::Configure(QString* errorReason, QString* warnings, bool* errorDisp
   
   // Example first line output from CMake: cmake version 2.8.12.2
   QString firstLine = cmakeVersionTestProcess->readLine();
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
   QStringList versionWords = firstLine.trimmed().split(' ', Qt::SkipEmptyParts);
-#else
-  QStringList versionWords = firstLine.trimmed().split(' ', QString::SkipEmptyParts);
-#endif
   if (versionWords.size() >= 3 &&
       versionWords[0] == "cmake" &&
       versionWords[1] == "version") {
@@ -917,11 +913,7 @@ bool Project::Configure(QString* errorReason, QString* warnings, bool* errorDisp
       YAML::Node compileCommandNode = settingsNode["compileCommandFragments"];
       if (compileCommandNode.IsSequence()) {
         for (int c = 0; c < compileCommandNode.size(); ++ c) {
-          #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
-            QStringList fragments = QString::fromStdString(compileCommandNode[c]["fragment"].as<std::string>()).split(QChar(' '), Qt::SkipEmptyParts);
-          #else
-            QStringList fragments = QString::fromStdString(compileCommandNode[c]["fragment"].as<std::string>()).split(QChar(' '), QString::SplitBehavior::SkipEmptyParts);
-          #endif
+          QStringList fragments = QString::fromStdString(compileCommandNode[c]["fragment"].as<std::string>()).split(QChar(' '), Qt::SkipEmptyParts);
           for (const QString& fragment : fragments) {
             // Not sure why this happens, but I have seen the -std=c++17 flag being given in the following way on macOS:
             // "fragment" : "'-std=c++17'"
@@ -1137,7 +1129,7 @@ CompileSettings* Project::FindSettingsForFile(const QString& canonicalPath, bool
   
   for (Target& target : targets) {
     for (SourceFile& source : target.sources) {
-      int commonSize = std::min(source.path.size(), canonicalPathSize);
+      int commonSize = std::min<int>(source.path.size(), canonicalPathSize);
       int matchSize = 0;
       for (; matchSize < commonSize; ++ matchSize) {
         if (source.path[matchSize] != canonicalPath[matchSize]) {

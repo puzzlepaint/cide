@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.16)
 
 cmake_policy(SET CMP0048 NEW)
 cmake_policy(SET CMP0054 NEW)
@@ -10,7 +10,7 @@ project(CIDE LANGUAGES CXX)
 # Make CMake find the Find<Package>.cmake files in the cmake subdirectory.
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
@@ -38,7 +38,7 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
 # Instruct CMake to run rcc (resource compiler) automatically when needed.
 set(CMAKE_AUTORCC ON)
-find_package(Qt5 REQUIRED COMPONENTS Widgets Help Svg)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Help SvgWidgets)
 
 # External dependency: libgit2
 find_package(Libgit2 REQUIRED)
@@ -250,9 +250,9 @@ target_include_directories(CIDEBaseLib PUBLIC
   ${LIBGIT2_INCLUDE_DIR}
 )
 target_link_libraries(CIDEBaseLib PUBLIC
-  Qt5::Widgets
-  Qt5::Help
-  Qt5::Svg
+  Qt6::Widgets
+  Qt6::Help
+  Qt6::SvgWidgets
   yaml-cpp
   ${CLANG_CLANG_LIB}
   glslang

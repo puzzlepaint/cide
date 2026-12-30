@@ -401,8 +401,8 @@ class DocumentWidget : public QWidget {
   
   // Mouse move event buffering.
   bool haveMouseMoveEvent = false;
-  QPoint lastMouseMoveEventPos;
-  QPoint lastMouseMoveEventGlobalPos;
+  QPointF lastMouseMoveEventPos;
+  QPointF lastMouseMoveEventGlobalPos;
   Qt::MouseButtons lastMouseMoveEventButtons;
   
   // Settings. TODO: Make configurable.
@@ -429,8 +429,8 @@ class DocumentWidget : public QWidget {
   bool reparseOnNextActivation = false;
   
   QTimer mouseHoverTimer;
-  QPoint mouseHoverPosGlobal;
-  QPoint mouseHoverPosLocal;
+  QPointF mouseHoverPosGlobal;
+  QPointF mouseHoverPosLocal;
   
   std::shared_ptr<Document> document;
   

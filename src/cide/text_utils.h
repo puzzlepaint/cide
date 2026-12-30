@@ -80,7 +80,7 @@ inline QChar GetMatchingBracketCharacter(QChar bracket) {
   } else if (bracket == '}') {
     return '{';
   }
-  return 0;
+  return QChar(0u);
 }
 
 /// Returns whether the character is a valid character within an identifier in

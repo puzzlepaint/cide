@@ -152,13 +152,13 @@ void ScrollbarMinimap::paintEvent(QPaintEvent* event) {
 
 void ScrollbarMinimap::mousePressEvent(QMouseEvent* event) {
   if (event->button() == Qt::LeftButton || event->button() == Qt::MiddleButton) {
-    SetScroll(event->y());
+    SetScroll(event->position().y());
   }
 }
 
 void ScrollbarMinimap::mouseMoveEvent(QMouseEvent* event) {
   if ((event->buttons() & Qt::LeftButton) || (event->buttons() & Qt::MiddleButton)) {
-    SetScroll(event->y());
+    SetScroll(event->position().y());
   }
 }
 

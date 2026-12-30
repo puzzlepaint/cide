@@ -453,7 +453,7 @@ QString TextBlock::TextForRange(const DocumentRange& range) {
 
 std::vector<std::shared_ptr<TextBlock>> TextBlock::Split(int desiredBlockSize) {
   int oldSize = mText.size();
-  int numBlocks = std::max(2, (mText.size() + desiredBlockSize / 2) / desiredBlockSize);
+  int numBlocks = std::max<int>(2, (mText.size() + desiredBlockSize / 2) / desiredBlockSize);
   
   std::vector<std::shared_ptr<TextBlock>> result(numBlocks - 1);
   for (int i = result.size() - 1; i >= 0; -- i) {

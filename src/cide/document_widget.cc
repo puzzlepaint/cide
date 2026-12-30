@@ -10,7 +10,6 @@
 #include <QAction>
 #include <QApplication>
 #include <QClipboard>
-#include <QDesktopWidget>
 #include <QGuiApplication>
 #include <QMessageBox>
 #include <QPainter>
@@ -257,7 +256,7 @@ void DocumentWidget::GetCursor(int* line, int* column) {
   CheckRelayout();
   
   *line = cursorLine;
-  *column = std::min(document->TextForRange(layoutLines[cursorLine]).size(), cursorCol);
+  *column = std::min<int>(document->TextForRange(layoutLines[cursorLine]).size(), cursorCol);
 }
 
 void DocumentWidget::Replace(const DocumentRange& range, const QString& newText, bool createUndoStep, Replacement* undoReplacement) {
@@ -688,7 +687,7 @@ void DocumentWidget::HandleMouseMoveEvent() {
     bool cursorOverButton = false;
     for (int buttonIndex = 0; buttonIndex < fixitButtons.size(); ++ buttonIndex) {
       const FixitButton& button = fixitButtons[buttonIndex];
-      if (button.buttonRect.contains(lastMouseMoveEventPos)) {
+      if (button.buttonRect.contains(lastMouseMoveEventPos.toPoint())) {
         cursorOverButton = true;
       }
     }
@@ -717,17 +716,17 @@ void DocumentWidget::HandleMouseMoveEvent() {
       }
       
       std::vector<std::shared_ptr<Problem>> noHoveredProblems;
-      UpdateTooltip(lastMouseMoveEventPos, &noHoveredProblems, nullptr, nullptr, hoveredDiff);
+      UpdateTooltip(lastMouseMoveEventPos.toPoint(), &noHoveredProblems, nullptr, nullptr, hoveredDiff);
     } else {
       if (!cursorOverButton) {
         auto hoveredProblems = GetHoveredProblems();
-        UpdateTooltip(lastMouseMoveEventPos, hoveredProblems.empty() ? &hoveredProblems : nullptr, nullptr, nullptr, nullptr);
+        UpdateTooltip(lastMouseMoveEventPos.toPoint(), hoveredProblems.empty() ? &hoveredProblems : nullptr, nullptr, nullptr, nullptr);
         
         // If hovering over a word and code info has not been requested for that
         // word yet, request code info for it.
         if (isCFile &&
-            !tooltipCodeRect.contains(lastMouseMoveEventPos) &&
-            !codeInfoRequestRect.contains(lastMouseMoveEventPos)) {
+            !tooltipCodeRect.contains(lastMouseMoveEventPos.toPoint()) &&
+            !codeInfoRequestRect.contains(lastMouseMoveEventPos.toPoint())) {
           constexpr int kHoverDelayMilliseconds = 120;
           mouseHoverTimer.start(kHoverDelayMilliseconds);
           mouseHoverPosGlobal = lastMouseMoveEventGlobalPos;
@@ -820,12 +819,12 @@ void DocumentWidget::RenameClickedItem() {
   DocumentRange initialCursorOrSelectionRange;
   if (selection.IsEmpty()) {
     DocumentLocation cursorLoc = MapCursorToDocument();
-    int cursorOffsetWithinToken = std::max(0, std::min(rightClickedTokenSpelling.size(), cursorLoc.offset - rightClickedTokenRange.start.offset));
+    int cursorOffsetWithinToken = std::max(0, std::min<int>(rightClickedTokenSpelling.size(), cursorLoc.offset - rightClickedTokenRange.start.offset));
     initialCursorOrSelectionRange = DocumentRange(cursorOffsetWithinToken, cursorOffsetWithinToken);
   } else {
     initialCursorOrSelectionRange = DocumentRange(
-        std::max(0, std::min(rightClickedTokenSpelling.size(), selection.start.offset - rightClickedTokenRange.start.offset)),
-        std::max(0, std::min(rightClickedTokenSpelling.size(), selection.end.offset - rightClickedTokenRange.start.offset)));
+        std::max(0, std::min<int>(rightClickedTokenSpelling.size(), selection.start.offset - rightClickedTokenRange.start.offset)),
+        std::max(0, std::min<int>(rightClickedTokenSpelling.size(), selection.end.offset - rightClickedTokenRange.start.offset)));
   }
   
   RenameDialog dialog(this, rightClickedCursorUSR, rightClickedTokenSpelling, rightClickedCursorHasLocalDefinition, initialCursorOrSelectionRange, mainWindow);
@@ -1560,11 +1559,7 @@ void DocumentWidget::Moved() {
 void DocumentWidget::FontChanged() {
   fontMetrics.reset(new QFontMetrics(Settings::Instance().GetDefaultFont()));
   lineHeight = fontMetrics->ascent() + fontMetrics->descent();
-#if QT_VERSION >= QT_VERSION_CHECK(5, 11, 0)
   charWidth = fontMetrics->horizontalAdvance(' ');
-#else
-  charWidth = fontMetrics->width(' ');
-#endif
 }
 
 bool DocumentWidget::CheckRelayout() {
@@ -1827,7 +1822,7 @@ void DocumentWidget::EndMovingCursor(bool addToSelection, bool preserveSelection
   if (ensureCursorIsVisible) {
     EnsureCursorIsInView();
   }
-  emit CursorMoved(cursorLine, std::min(document->TextForRange(layoutLines[cursorLine]).size(), cursorCol));
+  emit CursorMoved(cursorLine, std::min<int>(document->TextForRange(layoutLines[cursorLine]).size(), cursorCol));
 }
 
 void DocumentWidget::UpdateScrollbar() {
@@ -2021,7 +2016,7 @@ void DocumentWidget::UpdateTooltip(
       connect(label, &QLabel::linkActivated, mainWindow, &MainWindow::GotoDocumentLocation);
       
       QPalette pal = label->palette();
-      pal.setColor(QPalette::Background, (problem->type() == Problem::Type::Error) ? qRgb(255, 230, 230) : qRgb(230, 255, 230));
+      pal.setColor(QPalette::Window, (problem->type() == Problem::Type::Error) ? qRgb(255, 230, 230) : qRgb(230, 255, 230));
       label->setAutoFillBackground(true);
       label->setPalette(pal);
       
@@ -2033,7 +2028,7 @@ void DocumentWidget::UpdateTooltip(
     tooltipProblemsFrame = new QFrame();
     tooltipProblemsFrame->setFrameStyle(QFrame::Panel | QFrame::Plain);
     QPalette pal = tooltipProblemsFrame->palette();
-    pal.setColor(QPalette::Background, qRgb(255, 255, 255));
+    pal.setColor(QPalette::Window, qRgb(255, 255, 255));
     tooltipProblemsFrame->setAutoFillBackground(true);
     tooltipProblemsFrame->setPalette(pal);
     tooltipProblemsFrame->setLayout(layout);
@@ -2079,7 +2074,7 @@ void DocumentWidget::UpdateTooltip(
     codeFrame = new QFrame();
     codeFrame->setFrameStyle(QFrame::Panel | QFrame::Plain);
     QPalette pal = codeFrame->palette();
-    pal.setColor(QPalette::Background, qRgb(255, 255, 255));
+    pal.setColor(QPalette::Window, qRgb(255, 255, 255));
     codeFrame->setAutoFillBackground(true);
     codeFrame->setPalette(pal);
     codeFrame->setLayout(layout);
@@ -2099,7 +2094,7 @@ void DocumentWidget::UpdateTooltip(
     tooltipHelpFrame = new QFrame();
     tooltipHelpFrame->setFrameStyle(QFrame::Panel | QFrame::Plain);
     QPalette pal = tooltipHelpFrame->palette();
-    pal.setColor(QPalette::Background, qRgb(255, 255, 255));
+    pal.setColor(QPalette::Window, qRgb(255, 255, 255));
     tooltipHelpFrame->setAutoFillBackground(true);
     tooltipHelpFrame->setPalette(pal);
     tooltipHelpFrame->setLayout(layout);
@@ -2127,7 +2122,7 @@ void DocumentWidget::UpdateTooltip(
     diffFrame = new QFrame();
     diffFrame->setFrameStyle(QFrame::Panel | QFrame::Plain);
     QPalette pal = diffFrame->palette();
-    pal.setColor(QPalette::Background, qRgb(255, 255, 255));
+    pal.setColor(QPalette::Window, qRgb(255, 255, 255));
     diffFrame->setAutoFillBackground(true);
     diffFrame->setPalette(pal);
     diffFrame->setLayout(layout);
@@ -2154,7 +2149,7 @@ void DocumentWidget::UpdateTooltip(
   tooltip = new QFrame(nullptr, GetCustomTooltipWindowFlags());
   tooltip->setFrameStyle(QFrame::Panel | QFrame::Plain);
   QPalette pal = tooltip->palette();
-  pal.setColor(QPalette::Background, qRgb(255, 255, 255));
+  pal.setColor(QPalette::Window, qRgb(255, 255, 255));
   tooltip->setAutoFillBackground(true);
   tooltip->setPalette(pal);
   
@@ -2224,9 +2219,12 @@ void DocumentWidget::ResizeTooltipToContents(bool allowShrinking) {
     tooltip->resize(tooltipSize);
     
     int tooltipRight = tooltip->mapToGlobal(tooltip->rect().topLeft()).x() + tooltipSize.width();
-    int screenRight = QGuiApplication::screens()[QApplication::desktop()->screenNumber()]->availableGeometry().right();
-    if (tooltipRight > screenRight) {
-      tooltip->move(std::max(0, tooltip->x() - (tooltipRight - screenRight)), tooltip->y());
+    QScreen* screen = tooltip->screen();
+    if (screen) {
+      int screenRight = screen->availableGeometry().right();
+      if (tooltipRight > screenRight) {
+        tooltip->move(std::max(0, tooltip->x() - (tooltipRight - screenRight)), tooltip->y());
+      }
     }
   });
 }
@@ -3120,7 +3118,7 @@ void DocumentWidget::mousePressEvent(QMouseEvent* event) {
       }
     }
     
-    SetCursor(event->x(), event->y(), event->modifiers() & Qt::ShiftModifier);
+    SetCursor(event->position().x(), event->position().y(), event->modifiers() & Qt::ShiftModifier);
     selectionDoubleClickOffset = -1;
     
     if (event->modifiers() & Qt::ControlModifier) {
@@ -3130,7 +3128,7 @@ void DocumentWidget::mousePressEvent(QMouseEvent* event) {
     lastRightClickPoint = event->pos();
     
     int line, character;
-    if (!GetCharacterAt(event->x(), event->y(), false, &line, &character)) {
+    if (!GetCharacterAt(event->position().x(), event->position().y(), false, &line, &character)) {
       return;
     }
     int offset = layoutLines[line].start.offset + character;
@@ -3150,15 +3148,15 @@ void DocumentWidget::mouseMoveEvent(QMouseEvent* event) {
     QMetaObject::invokeMethod(this, &DocumentWidget::HandleMouseMoveEvent, Qt::QueuedConnection);
     haveMouseMoveEvent = true;
   }
-  lastMouseMoveEventPos = event->pos();
-  lastMouseMoveEventGlobalPos = event->globalPos();
+  lastMouseMoveEventPos = event->position();
+  lastMouseMoveEventGlobalPos = event->globalPosition();
   lastMouseMoveEventButtons = event->buttons();
 }
 
 void DocumentWidget::mouseDoubleClickEvent(QMouseEvent* event) {
   if (event->buttons() & Qt::LeftButton) {
     int line, character;
-    if (GetCharacterAt(event->x(), event->y(), false, &line, &character)) {
+    if (GetCharacterAt(event->position().x(), event->position().y(), false, &line, &character)) {
       int offset = layoutLines[line].start.offset + character;
       
       Document::CharacterAndStyleIterator it(document.get(), offset);

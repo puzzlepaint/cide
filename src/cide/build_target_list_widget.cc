@@ -60,13 +60,10 @@ void BuildTargetListWidget::Relayout() {
   QPoint rightPoint = buildTargetSelector->mapToGlobal(buildTargetSelector->rect().bottomRight());
   int goodWidth = rightPoint.x() - leftPoint.x();
   
-  QScreen* widgetScreen;
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
-  widgetScreen = buildTargetSelector->screen();
-#else
-  widgetScreen = QGuiApplication::screenAt(buildTargetSelector->mapToGlobal({0, 0}));
-#endif
-  goodHeight = std::min(goodHeight, widgetScreen->geometry().bottom() - leftPoint.y());
+  QScreen* widgetScreen = buildTargetSelector->screen();
+  if (widgetScreen) {
+    goodHeight = std::min(goodHeight, widgetScreen->geometry().bottom() - leftPoint.y());
+  }
   
   if (leftPoint != pos() || width() != goodWidth || height() != goodHeight) {
     setGeometry(leftPoint.x(), leftPoint.y(), goodWidth, goodHeight);

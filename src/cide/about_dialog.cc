@@ -56,7 +56,7 @@ QVariant LicenseBrowser::loadResource(int type, const QUrl& name) {
 "<ul>"
 "<li><a href=\"license://libclang\">libclang</a></li>"
 "<li><a href=\"license://glslang\">glslang</a></li>"
-"<li><a href=\"license://qt5\">Qt5</a></li>"
+"<li><a href=\"license://qt6\">Qt6</a></li>"
 "<li><a href=\"license://libgit2\">libgit2</a></li>"
 "<li><a href=\"license://yaml-cpp\">yaml-cpp</a></li>"
 "<li><a href=\"license://gtest\">gtest</a></li>"
@@ -766,8 +766,8 @@ TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY OR OTHERWISE, EVEN IF
 NVIDIA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \****************************************************************************/
 )LICENSETEXT")).toHtmlEscaped().replace('\n', "<br/>").replace(' ', "&nbsp;");
-    } else if (urlString == "license://qt5") {
-      return tr("<h3>Qt5</h3>Qt license information is shown as a dialog. Qt is used under the GNU LGPL licensing option.");
+    } else if (urlString == "license://qt6") {
+      return tr("<h3>Qt6</h3>Qt license information is shown as a dialog. Qt is used under the GNU LGPL licensing option.");
     } else if (urlString == "license://libgit2") {
       return QStringLiteral("<h3>libgit2</h3>") +
 (QString::fromLocal8Bit(R"LICENSETEXT(
@@ -1885,7 +1885,7 @@ AboutDialog::AboutDialog(QWidget* parent)
   // --- Connections ---
   connect(textBrowser, &LicenseBrowser::backwardAvailable, backButton, &QPushButton::setEnabled);
   connect(textBrowser, &QTextBrowser::sourceChanged, [&](const QUrl& url) {
-    if (url.toString() == "license://qt5") {
+    if (url.toString() == "license://qt6") {
       QMessageBox::aboutQt(this);
     }
   });

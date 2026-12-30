@@ -48,7 +48,6 @@ class HelpBrowser : public QTextBrowser {
  public:
   HelpBrowser(QWidget* parent = nullptr);
   
-  void setSource(const QUrl& name) override;
   QVariant loadResource(int type, const QUrl& name) override;
   
   inline const QUrl& GetCurrentUrl() const { return currentUrl; }
@@ -57,6 +56,9 @@ class HelpBrowser : public QTextBrowser {
   void FixFontSize();
   void ReopenCurrentUrl();
   
+ protected:
+  void doSetSource(const QUrl& url, QTextDocument::ResourceType type = QTextDocument::UnknownResource) override;
+
  private:
   QUrl currentUrl;
   

@@ -262,7 +262,6 @@ QWidget* ProjectSettingsDialog::CreateFileTemplatesCategory() {
   
   QHBoxLayout* filenameStyleLayout = new QHBoxLayout();
   filenameStyleLayout->setContentsMargins(0, 0, 0, 0);
-  filenameStyleLayout->setMargin(0);
   filenameStyleLayout->addWidget(filenameStyleLabel);
   filenameStyleLayout->addWidget(filenameStyleCombo);
   
@@ -274,7 +273,6 @@ QWidget* ProjectSettingsDialog::CreateFileTemplatesCategory() {
   
   QGridLayout* fileExtensionLayout = new QGridLayout();
   fileExtensionLayout->setContentsMargins(0, 0, 0, 0);
-  fileExtensionLayout->setMargin(0);
   fileExtensionLayout->addWidget(headerFileExtensionLabel, 0, 0);
   fileExtensionLayout->addWidget(headerFileExtensionEdit, 0, 1);
   fileExtensionLayout->addWidget(sourceFileExtensionLabel, 1, 0);

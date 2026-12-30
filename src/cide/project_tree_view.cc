@@ -872,7 +872,7 @@ QTreeWidgetItem* ProjectTreeView::InsertItemFor(QTreeWidgetItem* parentFolder, c
   
   QTreeWidgetItem* newItem = new QTreeWidgetItem(parentFolder, prevItem);
   newItem->setText(0, itemName);
-  newItem->setIcon(0, iconProvider.icon(path));
+  newItem->setIcon(0, iconProvider.icon(fileInfo));
   newItem->setData(0, Qt::UserRole, itemName);
   newItem->setChildIndicatorPolicy(QTreeWidgetItem::DontShowIndicatorWhenChildless);
   

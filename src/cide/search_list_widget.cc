@@ -89,8 +89,8 @@ void SearchListWidget::SetFilterText(const QString& text) {
   
   // Score each item according to how well it matches the new filter text.
   constexpr int kMaxNonMatchedCharacters = 2;
-  int minMatchedCharactersDefault = std::max(0, defaultFilterText.size() - kMaxNonMatchedCharacters);
-  int minMatchedCharactersFilepath = std::max(0, filepathFilterText.size() - kMaxNonMatchedCharacters);
+  int minMatchedCharactersDefault = std::max<int>(0, defaultFilterText.size() - kMaxNonMatchedCharacters);
+  int minMatchedCharactersFilepath = std::max<int>(0, filepathFilterText.size() - kMaxNonMatchedCharacters);
   
   std::atomic<int> numShownItemsAtomic;
   numShownItemsAtomic = 0;
@@ -138,11 +138,7 @@ void SearchListWidget::Relayout() {
   // Get font metrics
   QFontMetrics fontMetrics(Settings::Instance().GetDefaultFont());
   lineHeight = fontMetrics.ascent() + fontMetrics.descent();
-#if QT_VERSION >= QT_VERSION_CHECK(5, 11, 0)
   charWidth = fontMetrics.horizontalAdvance(' ');
-#else
-  charWidth = fontMetrics.width(' ');
-#endif
   
   int goodHeight = 2;
   
@@ -243,7 +239,7 @@ void SearchListWidget::paintEvent(QPaintEvent* event) {
     int visibleHeight = std::min(height() - 1 - currentY, lineHeight);
     
     // Draw the line background
-    int intensity = 255 - std::min(80, 20 * std::max(
+    int intensity = 255 - std::min(80, 20 * std::max<int>(
         item.matchScore.matchErrors,
         ((item.type == SearchListItem::Type::ProjectFile) ? filterTextFilepath.size() : filterText.size()) - item.matchScore.matchedCharacters));
     if (item.matchScore.matchedStartIndex > 0) {
@@ -283,7 +279,7 @@ void SearchListWidget::paintEvent(QPaintEvent* event) {
 }
 
 void SearchListWidget::mousePressEvent(QMouseEvent* event) {
-  selectedItem = std::min(numShownItems - 1, std::max(0, (yScroll + (event->y() - 1)) / lineHeight));
+  selectedItem = std::min(numShownItems - 1, std::max<int>(0, (yScroll + (event->position().y() - 1)) / lineHeight));
   update(rect());
   Accept();
 }

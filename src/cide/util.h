@@ -18,24 +18,6 @@
 class QPushButton;
 
 
-#if (QT_VERSION < QT_VERSION_CHECK(5, 14, 0))
-// Make it possible to use QString and QByteArray as key in e.g. std::unordered_map.
-namespace std {
-  template<> struct hash<QString> {
-    std::size_t operator()(const QString& s) const noexcept {
-      return (size_t) qHash(s);
-    }
-  };
-  
-  template<> struct hash<QByteArray> {
-    std::size_t operator()(const QByteArray& s) const noexcept {
-      return (size_t) qHash(s);
-    }
-  };
-}
-#endif
-
-
 /// Splits paths of the form "filepath:line:column", where line and column are
 /// optional. Returns the filepath component in @p path, and the line and column
 /// components in @p line and @p column, respectively. If line or column are not
@@ -113,7 +95,7 @@ class WidgetWithRightClickSignal : public QWidget {
       : QWidget(parent) {}
   
  signals:
-  void rightClicked(QPoint pos, QPoint globalPos);
+  void rightClicked(QPoint pos, QPointF globalPos);
   
  protected:
   inline void mousePressEvent(QMouseEvent* event) override {
@@ -123,7 +105,7 @@ class WidgetWithRightClickSignal : public QWidget {
     //       a second pop-up menu with options to copy the text, link, etc.
     //       How to prevent showing our menu if the label already shows its?
     if (!event->isAccepted() && event->button() == Qt::RightButton) {
-      emit rightClicked(event->pos(), event->globalPos());
+      emit rightClicked(event->pos(), event->globalPosition());
     }
   }
 };

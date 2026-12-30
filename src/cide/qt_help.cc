@@ -8,6 +8,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QHelpEngineCore>
+#include <QHelpLink>
 #include <QTimer>
 
 QtHelp::QtHelp() {
@@ -89,9 +90,9 @@ QUrl QtHelp::QueryIdentifier(const QString& identifier) {
     return QUrl();
   }
   
-  QMap<QString, QUrl> links = helpEngine->linksForIdentifier(identifier);
+  QList<QHelpLink> links = helpEngine->documentsForIdentifier(identifier);
   if (links.count()) {
-    return links.constBegin().value();
+    return links.constBegin()->url;
   } else {
     return QUrl();
   }
@@ -111,10 +112,10 @@ HelpBrowser::HelpBrowser(QWidget* parent)
   connect(this, &HelpBrowser::textChanged, this, &HelpBrowser::FixFontSize);
 }
 
-void HelpBrowser::setSource(const QUrl& name) {
-  currentUrl = name;
+void HelpBrowser::doSetSource(const QUrl& url, QTextDocument::ResourceType type) {
+  currentUrl = url;
   
-  QTextBrowser::setSource(name);
+  QTextBrowser::doSetSource(url, type);
 }
 
 QVariant HelpBrowser::loadResource(int type, const QUrl& name) {

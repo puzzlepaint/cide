@@ -89,7 +89,7 @@ The following build dependencies must be present:
 | Dependency                          | Version(s) known to work |
 | ----------------------------------- | ------------------------ |
 | [libclang](https://clang.llvm.org/) | 9.0.1, 10.0.0, 11.0.1    |
-| [Qt5](https://www.qt.io/)           | 5.12.3, 5.14.2, 5.15.0   |
+| [Qt6](https://www.qt.io/)           | 6.9.3                    |
 | [libgit2](https://libgit2.org/)     | 0.28.4, 1.0.1, 1.1.0     |
 
 The following runtime dependencies should be present:
@@ -139,7 +139,7 @@ cmake ^
   -DLLVM_INCLUDE_DIRS="C:\Program Files\LLVM\include" ^
   -DLLVM_LIBRARY_DIRS="C:\Program Files\LLVM\lib" ^
   -DLLVM_VERSION="9.0.1" ^
-  -DQt5_DIR=C:\...\Qt\5.12.3\msvc2017_64\lib\cmake\Qt5 ^
+  -DQt6_DIR=C:\...\Qt\6.9.3\msvc2017_64\lib\cmake\Qt6 ^
   -DLIBGIT2_INCLUDE_DIR="C:\...\libgit2-0.28.4\include" ^
   -DLIBGIT2_LIBRARIES="C:\...\libgit2-0.28.4\build\git2.lib" ^
   -DYAML_CPP_BUILD_TESTS=FALSE ^
@@ -192,13 +192,13 @@ Another useful optional setup step is to configure QtHelp files. CIDE normally u
 documentation comments in header files (e.g., comments starting with `///`)
 for documentation display in code info tooltips. However, if such comments are
 not available, QtHelp files can be used as an alternative. This is for example
-useful to get documentation for standard C/C++ functionality or for the Qt5 library.
+useful to get documentation for standard C/C++ functionality or for the Qt6 library.
 
 To set up these help files, go to Program settings -> Documentation files.
 Add any downloaded .pch files to this list. For example, you may want to add:
 
 * [The Qt help book from cppreference.com for standard C/C++ documentation](https://en.cppreference.com/w/Cppreference:Archives)
-* The qch files that come with Qt5, in case you use this library
+* The qch files that come with Qt6, in case you use this library
 
 Note: It appears that adding such a file can take a long time on Windows. The
 application will not react during this time.

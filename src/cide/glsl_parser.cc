@@ -187,12 +187,12 @@ static void RetrieveDiagnostics(Document* document, const char* infoLog, const s
   
   int lineStart = 0;
   
-  auto parseLine = [&](const QStringRef& line) {
+  auto parseLine = [&](const QStringView& line) {
     if (line.isEmpty() || line.endsWith(QStringLiteral("compilation errors.  No code generated."))) {
       return;
     }
     
-    if (!line.startsWith("ERROR: ")) {
+    if (!line.startsWith(QStringLiteral("ERROR: "))) {
       qDebug() << "GLSL parser: Failed to parse info log line:\n" << line;
       return;
     }
@@ -262,17 +262,17 @@ static void RetrieveDiagnostics(Document* document, const char* infoLog, const s
   for (int c = 0, size = infoString.size(); c < size; ++ c) {
     QChar ch = infoString[c];
     if (ch == '\r' && c < size - 1 && infoString[c + 1] == '\n') {
-      parseLine(QStringRef(&infoString, lineStart, c - lineStart));
+      parseLine(QStringView{infoString}.sliced(lineStart, c - lineStart));
       lineStart = c + 2;
       ++ c;
     } else if (ch == '\n') {
-      parseLine(QStringRef(&infoString, lineStart, c - lineStart));
+      parseLine(QStringView{infoString}.sliced(lineStart, c - lineStart));
       lineStart = c + 1;
     }
   }
   
   if (lineStart < infoString.size()) {
-    parseLine(QStringRef(&infoString, lineStart, infoString.size() - lineStart));
+    parseLine(QStringView{infoString}.sliced(lineStart, infoString.size() - lineStart));
   }
 }
 

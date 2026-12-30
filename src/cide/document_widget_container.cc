@@ -57,7 +57,7 @@ DocumentWidgetContainer::DocumentWidgetContainer(const std::shared_ptr<Document>
   for (int i = 0; i < mMessageLabels.size(); ++ i) {
     mMessageLabels[i] = new QLabel();
     QPalette palette = mMessageLabels[i]->palette();
-    palette.setColor(QPalette::ColorRole::Background, messageColors[i]);
+    palette.setColor(QPalette::Window, messageColors[i]);
     mMessageLabels[i]->setPalette(palette);
     mMessageLabels[i]->setAutoFillBackground(true);
     mMessageLabels[i]->setVisible(false);

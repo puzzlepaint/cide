@@ -1686,7 +1686,7 @@ void Document::ReadTextFromFile(QFile* file) {
   }
   
   // Convert text to blocks
-  int numBlocks = std::max(1, (fileText.size() + desiredBlockSize / 2) / desiredBlockSize);
+  int numBlocks = std::max<int>(1, (fileText.size() + desiredBlockSize / 2) / desiredBlockSize);
   mBlocks.resize(numBlocks);
   // Note: This calculation actually overflows for large files if using int for i.
   for (uint64_t i = 0; i < numBlocks; ++ i) {

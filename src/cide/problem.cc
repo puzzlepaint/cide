@@ -102,6 +102,7 @@ void Problem::ExtractItem(CXDiagnostic diagnostic, CXTranslationUnit tu, const s
     
     fixIts.emplace_back();
     FixIt& newFixit = fixIts.back();
+    // TODO: If recursing into child diagnostics below can give us ranges in different files, then use of the main file's lineOffsets here is incorrect.
     newFixit.range = CXSourceRangeToDocumentRange(range, lineOffsets);
     newFixit.oldText = GetClangText(range, tu);
     newFixit.newText = QString::fromUtf8(clang_getCString(replacement));

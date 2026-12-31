@@ -87,7 +87,7 @@ inline DocumentRange CXSourceRangeToDocumentRange(const CXSourceRange& range, co
       /*unsigned line*/ &startLine,
       /*unsigned column*/ &startColumn,
       /*unsigned offset*/ nullptr);
-  DocumentLocation startLocation((startLine == 0) ? -1 : (lineOffsets[startLine - 1] + startColumn - 1));
+  DocumentLocation startLocation((startLine == 0) ? -1 : (lineOffsets[std::clamp<size_t>(startLine, 1u, lineOffsets.size()) - 1] + std::max(startColumn, 1u) - 1));
   
   CXFile endFile;
   unsigned endLine;
@@ -98,7 +98,7 @@ inline DocumentRange CXSourceRangeToDocumentRange(const CXSourceRange& range, co
       /*unsigned line*/ &endLine,
       /*unsigned column*/ &endColumn,
       /*unsigned offset*/ nullptr);
-  DocumentLocation endLocation((endLine == 0) ? -1 : (lineOffsets[endLine - 1] + endColumn - 1));
+  DocumentLocation endLocation((endLine == 0) ? -1 : (lineOffsets[std::clamp<size_t>(endLine, 1u, lineOffsets.size()) - 1] + std::max(endColumn, 1u) - 1));
   
   if (!clang_File_isEqual(startFile, endFile)) {
     // This happened in a case where it seemed that only the start of libclang's

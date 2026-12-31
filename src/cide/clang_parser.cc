@@ -364,7 +364,7 @@ void ParseAndOrIndexFileImpl(QString canonicalPath, Document* document, MainWind
   if (parseResult != CXError_Success) {
     preambleIsLikelyUnchanged = false;
     
-    CXTranslationUnit clangTU;
+    CXTranslationUnit clangTU = nullptr;
     parseResult = clang_parseTranslationUnit2(
         TU->index(),
         canonicalPath.toLocal8Bit().data(),
@@ -374,7 +374,11 @@ void ParseAndOrIndexFileImpl(QString canonicalPath, Document* document, MainWind
         unsavedFiles.size(),
         parseOptions,
         &clangTU);
-    TU->Set(clangTU, commandLineArgs);
+    if (parseResult == CXError_Success) {
+      TU->Set(clangTU, commandLineArgs);
+    } else if (clangTU != nullptr) {
+      clang_disposeTranslationUnit(clangTU);
+    }
   }
   
   if (parseResult == CXError_Crashed) {

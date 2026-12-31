@@ -46,7 +46,7 @@ void ClangTU::Set(CXTranslationUnit TU, const std::vector<QByteArray>& commandLi
 }
 
 QString ClangTU::GetPath() {
-  return ClangString(clang_getTranslationUnitSpelling(mTU)).ToQString();
+  return initialized ? ClangString(clang_getTranslationUnitSpelling(mTU)).ToQString() : QString();
 }
 
 

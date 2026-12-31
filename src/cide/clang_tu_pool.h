@@ -66,7 +66,7 @@ class ClangTU {
   /// Command-line arguments that were used to parse the TU
   std::vector<QByteArray> mCommandLineArgs;
   unsigned int parseStamp;
-  CXTranslationUnit mTU;
+  CXTranslationUnit mTU = nullptr;
   bool initialized;
   
   // We create a CXIndex for every TU in the hope that this avoids issues

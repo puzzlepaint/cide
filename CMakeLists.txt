@@ -299,10 +299,10 @@ endif()
 if (APPLE)
   set(CIDE_SRCS ${CIDE_SRCS} resources_packed/cide.icns)
 endif()
-add_executable(CIDE WIN32
+qt_add_executable(CIDE WIN32
   ${CIDE_SRCS}
 )
-target_link_libraries(CIDE
+target_link_libraries(CIDE PRIVATE
   CIDEBaseLib
 )
 if (APPLE)

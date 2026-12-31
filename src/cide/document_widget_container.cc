@@ -136,6 +136,10 @@ DocumentWidgetContainer::DocumentWidgetContainer(const std::shared_ptr<Document>
   findLayout->addWidget(findLabel);
   
   findEdit = new EscapeSignalingLineEdit();
+#if __APPLE__
+  // Custom styling is needed on macOS to be able to set a red background color when a search text is not found.
+  findEdit->setStyleSheet("QLineEdit { background-color: white; border: 1px solid #CCCCCC; border-radius: 4px; } QLineEdit:focus { border: 1px solid #007AFF; }");
+#endif
   connect(findEdit, &EscapeSignalingLineEdit::EscapePressed, this, &DocumentWidgetContainer::CloseFindReplaceBar);
   connect(findEdit, &EscapeSignalingLineEdit::ReturnPressed, this, &DocumentWidgetContainer::FindNext);
   connect(findEdit, &QLineEdit::textChanged, this, &DocumentWidgetContainer::FindTextChanged);
@@ -429,9 +433,14 @@ void DocumentWidgetContainer::FindImpl(bool startFromSelection, bool forwards, b
   
   if (result.IsInvalid()) {
     // Text not found.
+#if __APPLE__
+    // For some reason, setting background-color alone does not have any effect (with Qt 6.9.3), thus set a bunch of other attributes as well.
+    findEdit->setStyleSheet("QLineEdit { background-color: red; border: 1px solid #CCCCCC; border-radius: 4px; } QLineEdit:focus { border: 1px solid #007AFF; }");
+#else
     QPalette palette = findEdit->palette();
     palette.setColor(QPalette::Base, Qt::red);
     findEdit->setPalette(palette);
+#endif
     
     DocumentLocation cursorLoc = mDocumentWidget->MapCursorToDocument();
     mDocumentWidget->SetSelection(DocumentRange(cursorLoc, cursorLoc));
@@ -439,9 +448,13 @@ void DocumentWidgetContainer::FindImpl(bool startFromSelection, bool forwards, b
   }
   
   // Text found.
+#if __APPLE__
+  findEdit->setStyleSheet("QLineEdit { background-color: white; border: 1px solid #CCCCCC; border-radius: 4px; } QLineEdit:focus { border: 1px solid #007AFF; }");
+#else
   QPalette palette = findEdit->palette();
   palette.setColor(QPalette::Base, Qt::white);
   findEdit->setPalette(palette);
+#endif
   
   DocumentRange foundRange = DocumentRange(result, result + findText.size());
   mDocumentWidget->SetSelection(foundRange);
